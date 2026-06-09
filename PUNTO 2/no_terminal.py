@@ -1,30 +1,28 @@
 class NoTerminal:
-    def __init__(self, nombre="", direc=0, valor=None):
-        """
-        Representa una celda de la pila.
-
-        En esta versión formal, cada atributo ocupa una celda independiente.
-
-        Ejemplos:
-        - nombre = "e"      -> no terminal <E>
-        - nombre = "el"     -> no terminal <E-L>
-        - nombre = "s1"     -> atributo sintetizado
-        - nombre = "i1"     -> atributo heredado
-        - nombre = "sumVal" -> símbolo de acción
-        - nombre = "+"      -> terminal
-
-        direc:
-        - Guarda la posición de destino dentro de la pila.
-        - Se usa cuando una celda sintetizada debe copiar su valor a otra celda.
-
-        valor:
-        - Guarda un solo dato.
-        - Puede ser número, infija, postfija o prefija.
-        """
-
+    def __init__(self, nombre="", direc=0, valor=0, infija="", postfija="", prefija=""):
+        # nombre identifica qué hay en la pila.
+        # Puede ser un no terminal, atributo o símbolo de acción.
+        # Ejemplo: s, e, el, t, tl, p, pl, f, i1, s1, sum, resul.
         self.nombre = nombre
+
+        # direc se usa principalmente en atributos sintetizados.
+        # Indica en qué posición de la pila debe guardarse el resultado.
         self.direc = direc
+
+        # valor guarda el resultado numérico.
         self.valor = valor
+
+        # infija guarda la expresión en notación infija.
+        # Ejemplo: (2+3)
+        self.infija = infija
+
+        # postfija guarda la expresión en notación postfija.
+        # Ejemplo: 2 3 +
+        self.postfija = postfija
+
+        # prefija guarda la expresión en notación prefija.
+        # Ejemplo: + 2 3
+        self.prefija = prefija
 
     def get_nombre(self):
         return self.nombre
@@ -44,20 +42,28 @@ class NoTerminal:
     def set_valor(self, valor):
         self.valor = valor
 
+    def set_atributos(self, valor, infija, postfija, prefija):
+        # Asigna los cuatro resultados que necesita el punto 2.
+        self.valor = valor
+        self.infija = infija
+        self.postfija = postfija
+        self.prefija = prefija
+
     def copiar_desde(self, otro):
-        """
-        Copia el valor de otra celda.
-
-        Ejemplos:
-        i1 <-- s5
-        i2 <-- s6
-        s1 <-- s9
-        """
-
-        self.valor = otro.get_valor()
+        # Copia los atributos de otro nodo.
+        # Se usa en reglas como s1 <-- s3 o i2 <-- i1.
+        self.valor = otro.valor
+        self.infija = otro.infija
+        self.postfija = otro.postfija
+        self.prefija = otro.prefija
 
     def __str__(self):
-        return f"{self.nombre}(dir={self.direc}, valor={self.valor})"
-
-    def __repr__(self):
-        return self.__str__()
+        # Permite mostrar la pila de forma entendible.
+        return (
+            f"{self.nombre} "
+            f"dir={self.direc} "
+            f"valor={self.valor} "
+            f"inf={self.infija} "
+            f"post={self.postfija} "
+            f"pre={self.prefija}"
+        )

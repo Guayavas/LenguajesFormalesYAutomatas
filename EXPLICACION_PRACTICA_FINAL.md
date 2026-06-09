@@ -1,45 +1,34 @@
-# Explicación de la Práctica Final
+# Resumen de la Práctica Final
 
-Este documento resume los objetivos de la **Práctica Final** definidos por el profesor Nelson Jaramillo Enríquez y cómo se materializan en el código entregado en este repositorio.
+Este documento vincula los requerimientos académicos planteados por el profesor Nelson Jaramillo Enríquez con las soluciones técnicas implementadas en este repositorio.
 
-## 1. Objetivos de la Práctica
+## 1. Objetivos Generales
 
-La práctica se divide en dos grandes desafíos de implementación utilizando el lenguaje **Python**:
+La práctica evalúa el diseño y construcción de analizadores sintácticos para lenguajes definidos por gramáticas formales, dividiéndose en dos metodologías distintas:
 
-### Punto 1: Analizador Sintáctico Recursivo (8%)
-El objetivo principal era construir un analizador descendente recursivo capaz de procesar una gramática compleja que integra:
--   **Expresiones Aritméticas:** Suma, resta, multiplicación, división y potencia.
--   **Expresiones Relacionales:** Comparaciones como `=`, `!=`, `<`, `>`, `<=`, `>=`.
--   **Expresiones Lógicas:** Operadores `AND` (`&`) y `OR` (`|`).
+### Analizador Sintáctico Recursivo (Punto 1 - 8%)
+Construcción de un parser descendente que utiliza llamadas a funciones recursivas para navegar la gramática.
+-   **Dominio:** Expresiones lógico-aritméticas.
+-   **Reto:** Gestión de niveles de precedencia complejos y validación semántica de tipos (booleano vs numérico).
 
-**Requisito clave:** Respetar estrictamente los niveles de precedencia y las reglas de tipado (ej. los operadores lógicos solo pueden actuar sobre resultados de comparaciones relacionales).
-
-### Punto 2: Analizador Sintáctico No Recursivo por Pila (7%)
-El objetivo era implementar un analizador que utilizara una **pila** (método no recursivo) para procesar expresiones aritméticas. La complejidad adicional de este punto radica en el uso de **gramática con atributos** para generar cuatro resultados simultáneos:
-1.  El valor numérico de la expresión.
-2.  La representación en notación **infija**.
-3.  La representación en notación **postfija**.
-4.  La representación en notación **prefija**.
+### Analizador Sintáctico No Recursivo (Punto 2 - 7%)
+Construcción de un parser basado en una tabla de control y una pila explícita.
+-   **Dominio:** Expresiones aritméticas avanzadas.
+-   **Reto:** Implementación de gramáticas con atributos para la traducción simultánea a múltiples formatos (valor, infija, postfija y prefija).
 
 ---
 
-## 2. Estructura de la Solución Entregada
+## 2. Contenido del Repositorio
 
-El repositorio organiza estas soluciones en dos carpetas principales, cada una con su propia lógica de análisis léxico y sintáctico:
+El proyecto se organiza en dos carpetas independientes:
 
--   **`/PUNTO 1`**: Contiene la solución al analizador recursivo.
-    -   Implementa la gramática de 33 producciones.
-    -   Incluye validaciones semánticas para evitar mezclar tipos lógicos y aritméticos incorrectamente.
-    -   Permite el uso de paréntesis y números decimales.
+-   **`/PUNTO 1`**: Contiene la solución recursiva. Incluye un sistema de análisis léxico propio y un parser de 33 producciones que implementa operadores como `AND`, `OR`, potencias y comparaciones relacionales.
+-   **`/PUNTO 2`**: Contiene la solución por pila. Utiliza una arquitectura de nodos en la pila que permite la propagación de atributos heredados y sintetizados, facilitando la generación de cadenas de texto en diferentes notaciones.
 
--   **`/PUNTO 2`**: Contiene la solución al analizador por pila.
-    -   Utiliza una tabla de control para decidir las expansiones en la pila.
-    -   Implementa símbolos de acción que concatenan cadenas para construir las diferentes notaciones (prefija, postfija e infija) a medida que se vacía la pila.
-    -   Usa atributos heredados y sintetizados para propagar los resultados parciales.
+## 3. Guía de Documentación
 
-## 3. Documentación Complementaria
-Para entender los detalles técnicos de cada solución, consulte los siguientes archivos:
--   `EXPLICACION_PUNTO_1.md`
--   `EXPLICACION_PUNTO_2.md`
--   `GRAMÁTICA PUNTO 2 FINAL.md` (Detalle de los atributos y símbolos de acción del punto 2).
--   `Practica_Final.md` (Enunciado original del profesor).
+Para profundizar en el funcionamiento de cada punto, se recomienda leer:
+-   `EXPLICACION_PUNTO_1.md`: Detalles técnicos de la recursión y precedencia.
+-   `EXPLICACION_PUNTO_2.md`: Detalles técnicos de la pila y los atributos.
+-   `Practica_Final.md`: Enunciado original con las tablas de selección y control.
+-   `GRAMÁTICA PUNTO 2 FINAL.md`: Especificación de las reglas de copia y acciones semánticas para el punto 2.
