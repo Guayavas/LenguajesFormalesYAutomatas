@@ -1,6 +1,9 @@
 class Lexico:
     def __init__(self):
-        self.cadena = []
+        self.cadena = [] #34.5+3.4 en lexico sería:i+i
+        #34.5+2
+        #i+i^i
+        #i= Elemento de tipo "i" representa un número, y su valor es el número que representa.
 
     def adicionar_elemento(self, elemento):
         self.cadena.append(elemento)
@@ -29,3 +32,4 @@ class Lexico:
             )
 
         print("cadena", self.cadena_lexico())
+

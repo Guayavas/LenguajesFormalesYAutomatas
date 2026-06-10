@@ -8,7 +8,7 @@ Implementar un analizador sintáctico con procesamiento descendente en forma rec
 AND y OR
 
 **Relacionales**
-<>, >=, <=, =, !=
+<, >, >=, <=, ==, !=
 
 **Aritméticos**
 +, -, *, /, ^
@@ -17,22 +17,18 @@ La gramática que se va a ampliar para reconocer los operadores anteriores es la
 1. `<S>` → `<E>` {Respuesta}
 2. `<E>` → `<T>` `<E-L>`
 3. `<E-L>` → + `<T>` `<E-L>`
-4. `<E-L>` → - `<T>` `<E-L>`
-5. `<E-L>` → ε
+4. `<E-L>` → ε
+5. `<T>` → `<P>` `<T-L>`
 6. `<T-L>` → * `<P>` `<T-L>`
-7. `<T-L>` → / `<P>` `<T-L>`
-8. `<T-L>` → ε
-9. `<P>` → `<F>` `<P-L>`
-10. `<P-L>` → ^ `<F>` `<P-L>`
-11. `<P-L>` → ε
-12. `<F>` → (`<E>`)
-13. `<F>` → i
+7. `<T-L>` → ε
+8. `<P>` → (`<E>`)
+9. `<P>` → I
 
 Para introducir los operadores relacionales y lógicos se debe tener presente los siguientes conceptos:
 
 1. **Niveles de precedencia.** Al igual que los operadores aritméticos, los operadores lógicos y relacionales, tienen niveles de precedencia, en donde los operadores relacionales, tienen mayor prioridad que los operadores lógicos y dentro de los lógicos el operador OR tiene menor prioridad que el AND.
 2. Los operadores relacionales tienen igual prioridad pero no se admite dentro de la computación dos operadores relacionales consecutivos, debe estar mediado por un operador lógico.
-   $6>10>50$ no es válido, esto se reemplaza por $6>10$ and $10>50$
+   $6>10>50$ no es válido, esto se reemplaza por $6>10 \text{ and } 10>50$
 3. Los operadores aritméticos tienen mayor prioridad que los operadores relacionales y lógicos.
 4. La gramática que se va a implementar es la que se ha venido estudiando, la cual tiene los niveles de prioridad más bajos en las primeras producciones (+, -), por lo que, al incorporar los operadores relacionales y lógicos deben estar antes que los operadores aritméticos.
 5. En la construcción de la gramática, primero debe tratarse el operador OR luego el operador AND, luego los relacionales y por último los aritméticos.
@@ -59,10 +55,10 @@ Para introducir los operadores relacionales y lógicos se debe tener presente lo
 3. `<EL2_L>` → ε
 
 `<EL2_L>` permite que se puedan trabajar una lista de AND:
-`5>2 & 20-50 & 10>30`
+`5>2 & 20<50 & 10>30`
 
 ### Operadores Relacionales
-`3>5 & <2>4`
+`3>5 & 2>4`
 
 Para los operadores relacionales se tienen en cuenta las siguientes producciones:
 1. `<ER>` → `<E>` `<ER_L>`
@@ -70,12 +66,12 @@ Para los operadores relacionales se tienen en cuenta las siguientes producciones
 3. `<ER_L>` → ε
 4. `<OR>` → <
 5. `<OR>` → >
-6. `<OR>` → =
+6. `<OR>` → ==
 7. `<OR>` → !=
 8. `<OR>` → <=
 9. `<OR>` → >=
 
-Para que los operadores relacionales garanticen gramática LL(1) se tiene que realizar factorización de las producciones 4-8 y 5-9, por lo que las producciones serían:
+Para que los operadores relacionales garanticen gramática LL(1) se tiene que realizar factorización de las producciones de `<OR>` por lo que las producciones serían:
 1. `<OR>` → < `<ME>`
 2. `<ME>` → =
 3. `<ME>` → ε
@@ -122,7 +118,7 @@ En donde `<ER_L>`, no genera una lista de operadores relacionales.
 30. `<P-L>` → ^ `<F>` `<P-L>`
 31. `<P-L>` → ε
 32. `<F>` → (`<ELO>`)
-33. `<F>` → i
+33. `<F>` → I
 
 La gramática debe reconocer expresiones como:
 `(25.5+30.2)+50` y entregar el resultado `105.5`
@@ -135,21 +131,21 @@ Si una expresión involucra solo operadores aritméticos, debe entregar un valor
 
 ### Conjunto de selección
 1. `<S>` → `<ELO>` {RESPUESTA}
-   selección(1) = { i, ( }
+   selección(1) = { I, ( }
 2. `<ELO>` → `<EL2>` `<ELO_L>`
-   selección(2) = { i, ( }
+   selección(2) = { I, ( }
 3. `<ELO_L>` → | `<EL2>` `<ELO_L>`
    selección(3) = { | }
 4. `<ELO_L>` → ε
    selección(4) = { ¢, ) }
 5. `<EL2>` → `<ER>` `<EL2_L>`
-   selección(5) = { i, ( }
+   selección(5) = { I, ( }
 6. `<EL2_L>` → & `<ER>` `<EL2_L>`
    selección(6) = { & }
 7. `<EL2_L>` → ε
    selección(7) = { ¢, ), | }
 8. `<ER>` → `<E>` `<ER_L>`
-   selección(8) = { i, ( }
+   selección(8) = { I, ( }
 9. `<ER_L>` → `<OR>` `<E>`
    selección(9) = { <, >, =, ! }
 10. `<ER_L>` → ε
@@ -159,13 +155,13 @@ Si una expresión involucra solo operadores aritméticos, debe entregar un valor
 12. `<ME>` → =
     selección(12) = { = }
 13. `<ME>` → ε
-    selección(13) = { i, ( }
+    selección(13) = { I, ( }
 14. `<OR>` → > `<MA>`
     selección(14) = { > }
 15. `<MA>` → =
     selección(15) = { = }
 16. `<MA>` → ε
-    selección(16) = { i, ( }
+    selección(16) = { I, ( }
 17. `<OR>` → = `<IG>`
     selección(17) = { = }
 18. `<IG>` → =
@@ -174,32 +170,32 @@ Si una expresión involucra solo operadores aritméticos, debe entregar un valor
     selección(19) = { ! }
 20. `<DI>` → =
     selección(20) = { = }
-21. `<E>` → `<T>` `<E_L>`
-    selección(21) = { i, ( }
-22. `<E_L>` → + `<T>` `<E_L>`
+21. `<E>` → `<T>` `<E-L>`
+    selección(21) = { I, ( }
+22. `<E-L>` → + `<T>` `<E-L>`
     selección(22) = { + }
-23. `<E_L>` → - `<T>` `<E_L>`
+23. `<E-L>` → - `<T>` `<E-L>`
     selección(23) = { - }
-24. `<E_L>` → ε
+24. `<E-L>` → ε
     selección(24) = { ¢, &, |, >, <, =, !, ) }
-25. `<T>` → `<P>` `<T_L>`
-    selección(25) = { i, ( }
-26. `<T_L>` → * `<P>` `<T_L>`
+25. `<T>` → `<P>` `<T-L>`
+    selección(25) = { I, ( }
+26. `<T-L>` → * `<P>` `<T-L>`
     selección(26) = { * }
-27. `<T_L>` → / `<P>` `<T_L>`
+27. `<T-L>` → / `<P>` `<T-L>`
     selección(27) = { / }
-28. `<T_L>` → ε
+28. `<T-L>` → ε
     selección(28) = { ¢, &, |, >, <, =, !, ), +, - }
-29. `<P>` → `<F>` `<P_L>`
-    selección(29) = { i, ( }
-30. `<P_L>` → ^ `<F>` `<P_L>`
+29. `<P>` → `<F>` `<P-L>`
+    selección(29) = { I, ( }
+30. `<P-L>` → ^ `<F>` `<P-L>`
     selección(30) = { ^ }
-31. `<P_L>` → ε
+31. `<P-L>` → ε
     selección(31) = { ¢, &, |, >, <, =, !, ), +, -, *, / }
 32. `<F>` → (`<ELO>`)
     selección(32) = { ( }
-33. `<F>` → i
-    selección(33) = { i }
+33. `<F>` → I
+    selección(33) = { I }
 
 Para la anterior gramática las producciones 18 y 20 no son necesarias se las pudo haber dejado como:
 17. `<OR>` → >=
@@ -212,7 +208,7 @@ Pero la tabla está construida para la gramática completa.
 
 ### Tabla de control de la máquina de pila
 
-| | i | + | - | * | / | ^ | < | > | = | ! | & | \| | ( | ) | ¢ |
+| | I | + | - | * | / | ^ | < | > | = | ! | & | \| | ( | ) | ¢ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **S** | #1 | | | | | | | | | | | | #1 | | |
 | **ELO** | #2 | | | | | | | | | | | | #2 | | |
@@ -227,11 +223,11 @@ Pero la tabla está construida para la gramática completa.
 | **MA** | #16 | | | | | | | | #15 | | | | #16 | | |
 | **IG** | | | | | | | | | #18 | | | | | | |
 | **DI** | | | | | | | | | #20 | | | | | | |
-| **EL** | | #22 | #23 | | | | #24 | #24 | #24 | #24 | #24 | #24 | | #24 | #24 |
+| **E-L** | | #22 | #23 | | | | #24 | #24 | #24 | #24 | #24 | #24 | | #24 | #24 |
 | **T** | #25 | | | | | | | | | | | | #25 | | |
-| **TL** | | #28 | #28 | #26 | #27 | | #28 | #28 | #28 | #28 | #28 | #28 | | #28 | #28 |
+| **T-L** | | #28 | #28 | #26 | #27 | | #28 | #28 | #28 | #28 | #28 | #28 | | #28 | #28 |
 | **P** | #29 | | | | | | | | | | | | #29 | | |
-| **PL** | | #31 | #31 | #31 | #31 | #30 | #31 | #31 | #31 | #31 | #31 | #31 | | #31 | #31 |
+| **P-L** | | #31 | #31 | #31 | #31 | #30 | #31 | #31 | #31 | #31 | #31 | #31 | | #31 | #31 |
 | **F** | #33 | | | | | | | | | | | | #32 | | |
 | **Zo** | | | | | | | | | | | | | | | Acepte |
 
@@ -352,7 +348,7 @@ Pero la tabla está construida para la gramática completa.
     $sl \leftarrow il$
 32. `<F>` $s1$ → (`<ELO>`)
     $sl \leftarrow s2$
-33. `<F>` → i
+33. `<F>` → I
 
 **{pRelacional}**
 Especifica que los operandos de OR Y AND sean el resultado de una expresión relacional. Esto significa que expresiones `5&6` no deben ser reconocidas, cada operando de & o | deben ser expresiones relacionales.
@@ -372,9 +368,12 @@ public class NoTerminal {
     private boolean relacional; // controlar si un operando es el resultado de una expresión relacional
     // false no es el resultado de una expresión relacional.
     // true si es el resultado de una expresión relacional.
+    
+    public NoTerminal(NoTerminal i1, NoTerminal i2) {
+        // Constructor de la clase
+    }
 }
-
-Los dos parámetros que son de la clase NoTerminal deben ser evaluados en su atributo relacional, y determinar así, si la secuencia es o no válida.
+Los dos parámetros que son de la clase NoTerminal debe ser evaluado en su atributo relacional, y determinar así, si la secuencia es o no válida.
 
 Implementar un analizador sintáctico con procesamiento descendente en forma no recursiva de una gramática que reconozca una expresión aritmética que tiene los siguientes operandos:
 
@@ -417,9 +416,9 @@ La gramática que se va a ampliar para reconocer los operadores anteriores es la
 
 <P-L> → ε
 
-<F> → (<ELO>)
+<F> → (<E>)
 
-<F> → i
+<F> → I
 
 Analizador sintáctico en forma recursiva 8%
 

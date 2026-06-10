@@ -8,7 +8,7 @@ class ParserRecursivo:
         self.cadena_original = cadena
         self.cad_digitos = "0123456789.,"
 
-        self.lex1 = Lexico()
+        self.lex1 = Lexico() 
         self.indice = 0
         self.sim = ""
         self.cadavance = ""
@@ -22,22 +22,22 @@ class ParserRecursivo:
 
         self.lex1.mostrar_lexico()
 
-        self.sim = self.lex1.dar_elemento(self.indice).dar_tipo()
-        self.cadavance += self.sim
+        self.sim = self.lex1.dar_elemento(self.indice).dar_tipo() #ejemplo: i+i¬ --> sim = i
+        self.cadavance += self.sim 
 
-        resultado_final = NoTerminal("resultado", 0, 0)
+        self.resultado_final = None
 
-        self.proc_s(resultado_final)
+        self.proc_s()
 
         if self.sim == "¬":
             print("\nSe acepta la secuencia")
 
-            if resultado_final.relacional:
-                print("Resultado =", resultado_final.valor_logico)
+            if self.resultado_final.relacional:
+                print("Resultado =", self.resultado_final.valor_logico)
             else:
-                print("Resultado =", resultado_final.valor)
+                print("Resultado =", self.resultado_final.valor)
 
-            return resultado_final
+            return self.resultado_final
 
         self.rechace("La cadena no terminó correctamente")
 
@@ -47,19 +47,22 @@ class ParserRecursivo:
     # Regla de atributos:
     # i1 <- s1
     #
-    # temp funciona como s1.
-    # proc_elo(temp) calcula el resultado de <ELO>.
-    # {resultado} copia temp hacia s1.
+    # <S> no tiene atributo propio.
+    # s1 es el atributo sintetizado de <ELO>.
+    # proc_elo(s1) calcula el resultado de <ELO>.
+    # {resultado} recibe ese resultado como i1.
     # =========================================================
 
-    def proc_s(self, s1):
+
+    def proc_s(self):
         match self.sim:
             case "i" | "(":
-                temp = NoTerminal("s1", 0, 0)
-                self.proc_elo(temp)
+                s1 = NoTerminal("s1", 0, 0)
+                self.proc_elo(s1)
 
-                # {resultado}
-                s1.copiar_desde(temp)
+                # {resultado} i1
+                # i1 <- s1
+                self.resultado(s1)
                 return
 
             case _:
@@ -657,7 +660,6 @@ class ParserRecursivo:
     # proc_pl(s2, s1) procesa las potencias de forma acumulativa.
     # =========================================================
 
-
     def proc_p(self, s1):
         match self.sim:
             case "i" | "(":
@@ -670,7 +672,6 @@ class ParserRecursivo:
 
             case _:
                 self.rechace("Error en <P>: se esperaba i o (")
-
 
     # =========================================================
     # 30. <P_L> i1,s1 -> ^ <F> s2 {exp} i2,i3,s3 <P_L> i4,s4
@@ -694,7 +695,6 @@ class ParserRecursivo:
     # Regla de atributos:
     # s1 <- i1
     # =========================================================
-
 
     def proc_pl(self, i1, s1):
         match self.sim:
@@ -749,13 +749,13 @@ class ParserRecursivo:
                     self.avance()
                     s1.copiar_desde(s2)
                     return
-
                 self.rechace("Error en <F>: falta cerrar paréntesis")
 
             case "i":
                 elemento = self.lex1.dar_elemento(self.indice)
-                s1.set_valor_numero(elemento.dar_valor())
+                s1.set_valor_numero(elemento.dar_valor()) #elemento("i", 34.5, 0)
 
+                #s1=NoTerminal("s1", 0, 0) -> s1.set_valor_numero(34.5) -> NoTerminal("s1", 34.5, 0)
                 print("Valor del i =", s1.valor)
 
                 self.avance()
@@ -879,6 +879,10 @@ class ParserRecursivo:
 
         s4.set_valor_logico(resultado)
 
+    def resultado(self, i1):
+        self.resultado_final = NoTerminal("resultado", 0, 0)
+        self.resultado_final.copiar_desde(i1)
+
     # =========================================================
     # ANÁLISIS LÉXICO
     #
@@ -899,11 +903,11 @@ class ParserRecursivo:
     # =========================================================
 
     def analisis_lexico(self):
+        # ejemplo: " 34.5+2+3-23 -> i + i + i - i"
         cadena = self.cadena_original.replace(" ", "")
 
         if not cadena.endswith("¬"):
             cadena += "¬"
-
         i = 0
         indice = 0
 
@@ -914,14 +918,21 @@ class ParserRecursivo:
                 numero = ""
 
                 # Reconoce un número completo que puede tener parte entera y decimal.
-                # Ejemplos válidos: 543, 2.345, 34.5.
+                # Ejemplos válidos: 543, 2.345, 34.5
                 while i < len(cadena) and cadena[i] in self.cad_digitos:
                     numero += cadena[i]
+                    #3454 + 2
+                    #3
+                    #34
+                    #345
+                    #3454
+                    #34.5.4.2
                     i += 1
+
 
                 numero_normalizado = numero.replace(",", ".")
 
-                if self.determinar_numero(numero_normalizado):
+                if self.determinar_numero(numero_normalizado): #24.5
                     valor = float(numero_normalizado)
                     self.lex1.adicionar_elemento(Elemento("i", valor, indice))
                     indice += 1
@@ -963,6 +974,7 @@ class ParserRecursivo:
                         case 2:
                             estado = 2
                             i += 1
+                            
 
                         case 3:
                             estado = 4
@@ -974,11 +986,11 @@ class ParserRecursivo:
 
                 case ".":
                     match estado:
-                        case 1 | 3 | 4:
+                        case 1 | 3 | 4: 
                             valido = False
 
                         case 2:
-                            estado = 3
+                            estado = 3 
                             i += 1
 
                 case _:

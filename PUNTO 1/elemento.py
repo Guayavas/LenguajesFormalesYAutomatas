@@ -12,3 +12,10 @@ class Elemento:
 
     def dar_indice(self):
         return self.indice
+
+#34.5+2 --> [Elemento("i", 34.5, 0), Elemento("+", 0, 1), Elemento("i", 2, 2)]
+
+
+
+#(34.5+2)*3 --> [Elemento("i", 34.5, 0), Elemento("+", 0, 1), Elemento("i", 2, 2), Elemento("*", 0, 3), Elemento("i", 3, 4)]
+
