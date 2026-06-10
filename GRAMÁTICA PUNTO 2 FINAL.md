@@ -244,18 +244,19 @@ s1.pre &\leftarrow "\wedge" + i1.pre + " " + i2.pre
 * **Interpretación:**
   El no terminal `[F]` calcula el factor y lo deja en $s2$. El atributo $i1$ lleva ese resultado hacia `[P-L]`. El no terminal `[P-L]` devuelve el resultado final en $s3$. El atributo $s1$ devuelve el resultado final de `[P]`.
 
-### $[P-L]\ i1, s1 \rightarrow \ \wedge\ [P]\ s2\ \{exp\}\ i2, i3, s3$
+### $[P-L]\ i1, s1 \rightarrow \ \wedge\ [F]\ s2\ \{exp\}\ i2, i3, s3\ [P-L]\ i4, s4$
 * **Reglas de copia:**
   $$\begin{aligned}
   i2 &\leftarrow i1 \\
   i3 &\leftarrow s2 \\
-  s1 &\leftarrow s3
+  i4 &\leftarrow s3 \\
+  s1 &\leftarrow s4
   \end{aligned}$$
 * **Regla del símbolo de acción:**
   $$\{exp\}: s3 \leftarrow exp(i2, i3)$$
 * **Interpretación:**
-  El atributo $i1$ trae la base acumulada de la potencia. El no terminal `[P]` calcula el exponente y lo deja en $s2$. El atributo $i2$ lleva la base hacia `{exp}`. El atributo $i3$ lleva el exponente hacia `{exp}`. El atributo $s3$ recibe el resultado de la potencia. El atributo $s1$ devuelve el resultado final de `[P-L]`. Esta producción permite que la potencia sea asociativa por la derecha.  
-  *Ejemplo: $2\wedge3\wedge2$ se interpreta como $2\wedge(3\wedge2)$.*
+  El atributo $i1$ trae la base acumulada. El no terminal `[F]` calcula el exponente y lo deja en $s2$. El atributo $i2$ lleva la base hacia `{exp}`. El atributo $i3$ lleva el exponente hacia `{exp}`. El atributo $s3$ recibe el resultado de la potencia. El atributo $i4$ lleva ese resultado hacia el siguiente `[P-L]`. El atributo $s4$ recibe el resultado final. En esta implementación, la potencia es asociativa por la izquierda.
+  *Ejemplo: $2\wedge3\wedge2$ se interpreta como $(2\wedge3)\wedge2$.*
 
 ### $[P-L]\ i1, s1 \rightarrow e$
 * **Reglas de copia:**
@@ -311,7 +312,7 @@ s1.pre &\leftarrow "\wedge" + i1.pre + " " + i2.pre
 | **#8** | $[T-L]\ i1, s1 \rightarrow /\ [P]\ s2\ \{div\}\ i2, i3, s3\ [T-L]\ i4, s4$ | $i2 \leftarrow i1$<br>$i3 \leftarrow s2$<br>$i4 \leftarrow s3$<br>$s1 \leftarrow s4$<br>$\{div\}: s3 \leftarrow div(i2, i3)$ |
 | **#9** | $[T-L]\ i1, s1 \rightarrow e$ | $s1 \leftarrow i1$ |
 | **#10** | $[P]\ s1 \rightarrow [F]\ s2\ [P-L]\ i1, s3$ | $i1 \leftarrow s2$<br>$s1 \leftarrow s3$ |
-| **#11** | $[P-L]\ i1, s1 \rightarrow \ \wedge\ [P]\ s2\ \{exp\}\ i2, i3, s3$ | $i2 \leftarrow i1$<br>$i3 \leftarrow s2$<br>$s1 \leftarrow s3$<br>$\{exp\}: s3 \leftarrow exp(i2, i3)$ |
+| **#11** | $[P-L]\ i1, s1 \rightarrow \ \wedge\ [F]\ s2\ \{exp\}\ i2, i3, s3\ [P-L]\ i4, s4$ | $i2 \leftarrow i1$<br>$i3 \leftarrow s2$<br>$i4 \leftarrow s3$<br>$s1 \leftarrow s4$<br>$\{exp\}: s3 \leftarrow exp(i2, i3)$ |
 | **#12** | $[P-L]\ i1, s1 \rightarrow e$ | $s1 \leftarrow i1$ |
 | **#13** | $[F]\ s1 \rightarrow (\ [E]\ s2\ )$ | $s1 \leftarrow s2$ |
 | **#14** | $[F]\ s1 \rightarrow I$ | $s1.v \leftarrow \text{valor del token } I$<br>$s1.inf \leftarrow \text{lexema del token } I$<br>$s1.post \leftarrow \text{lexema del token } I$<br>$s1.pre \leftarrow \text{lexema del token } I$ |
