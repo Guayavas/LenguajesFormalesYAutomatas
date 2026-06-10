@@ -1,53 +1,42 @@
 # Explicación del Punto 1: Analizador Sintáctico Recursivo Lógico-Aritmético
 
-Este componente implementa un analizador sintáctico descendente recursivo para procesar expresiones que combinan operadores aritméticos, relacionales y lógicos, cumpliendo con los requisitos de precedencia y validación de tipos.
+Este componente implementa un analizador sintáctico descendente recursivo en Python. Su objetivo es procesar expresiones que mezclan lógica, comparaciones y aritmética, respetando las prioridades matemáticas y computacionales.
 
 ## 1. Fundamentos Teóricos
 
-### La Gramática
-Se utiliza una gramática LL(1) extendida con un total de 33 producciones. El diseño de la gramática garantiza el cumplimiento de los niveles de precedencia, procesando las operaciones desde la menor a la mayor prioridad:
+### Gramática y Prioridades
+El analizador utiliza una gramática de 33 producciones diseñada para procesar la cadena de entrada de menor a mayor precedencia. Esto asegura que, por ejemplo, las potencias se evalúen antes que las multiplicaciones, y estas antes que las sumas.
 
-1.  **Operadores Lógicos:** `OR` (`|`) y luego `AND` (`&`).
-2.  **Operadores Relacionales:** `<`, `>`, `<=`, `>=`, `==`, `!=`.
-3.  **Operadores Aritméticos:** Suma (`+`) y Resta (`-`), seguidos de Multiplicación (`*`) y División (`/`).
-4.  **Potenciación:** Operador `^` con asociatividad por la derecha.
-5.  **Paréntesis:** Agrupación para alterar la precedencia natural.
+1.  **Nivel Lógico:** OR (`|`) y AND (`&`).
+2.  **Nivel Relacional:** Comparadores como `==`, `!=`, `<`, `>`, `<=`, `>=`.
+3.  **Nivel Aritmético:** Operaciones estándar `+`, `-`, `*`, `/`.
+4.  **Nivel de Potencia:** Operador `^` (con asociatividad por la derecha).
+5.  **Nivel Atómico:** Paréntesis y números.
 
-### Restricciones Semánticas
-El analizador no solo verifica la estructura (sintaxis), sino también el significado (semántica):
--   **Validación de Tipo Lógico:** Los operadores `&` y `|` exigen que sus operandos sean resultados de expresiones relacionales. Por ejemplo, `(5 > 3) & (2 < 4)` es válido, pero `5 & 6` generará un error.
--   **No Relacionales Consecutivos:** La gramática impide encadenar comparaciones como `6 > 10 > 50`, obligando al uso de operadores lógicos intermedios.
-
----
-
-## 2. Implementación Técnica en Python
-
-El código se estructura en varias clases que colaboran para el análisis:
-
-### `Elemento` (`elemento.py`)
-Representa la unidad mínima de información (token). Almacena el tipo de token (ej. 'i' para números, '+' para operadores) y su valor numérico asociado.
-
-### `Lexico` (`lexico.py`)
-Funciona como el contenedor de la lista de tokens que se extraen de la cadena de entrada.
-
-### `NoTerminal` (`no_terminal.py`)
-Es la clase encargada de gestionar los atributos durante el análisis:
--   `valor`: Almacena el resultado numérico de las operaciones.
--   `valor_logico`: Almacena el resultado booleano (`True`/`False`).
--   `relacional`: Un indicador booleano que marca si un valor proviene de una comparación, permitiendo validar las reglas de los operadores lógicos.
-
-### `ParserRecursivo` (`parser_recursivo.py`)
-Es el corazón del analizador:
-1.  **Análisis Léxico:** Implementa un autómata que limpia espacios, agrupa dígitos en números decimales y genera los tokens.
-2.  **Métodos de Descenso (`proc_...`):** Cada regla de la gramática tiene un método Python asociado (ej. `proc_s`, `proc_elo`, `proc_e`). Estos se llaman recursivamente siguiendo la estructura de la expresión.
-3.  **Acciones Semánticas:** Métodos internos (`suma`, `resta`, `p_comparar`, `p_relacional`) que calculan los resultados y lanzan errores si se detectan operaciones inválidas (como sumar un número con un booleano).
+### Reglas Semánticas Específicas
+-   **Validación de Operandos Lógicos:** El código verifica que los operandos de `&` y `|` sean resultados booleanos de una comparación.
+-   **Restricción Relacional:** Impide expresiones como `5 < 10 < 20`, forzando al programador a usar `5 < 10 & 10 < 20`.
 
 ---
 
-## 3. Flujo de Ejecución
+## 2. Estructura del Código
 
-1.  **Entrada:** Se recibe una cadena como `((5.5 / 3) + 10) > 20 & 20.5 < 10`.
-2.  **Tokenización:** `analisis_lexico()` descompone la cadena en objetos `Elemento`.
-3.  **Inicio:** Se llama a `proc_s`, que desencadena la cadena de llamadas recursivas.
-4.  **Procesamiento:** Los métodos consumen tokens (`avance()`) y calculan valores parciales.
-5.  **Resultado:** Si la cadena se consume totalmente (`¬`) sin errores, se imprime el resultado final (numérico o lógico).
+El proyecto se divide en módulos claros:
+
+-   **`lexico.py` / `elemento.py`:** Se encargan de transformar la cadena de texto en una secuencia de tokens entendibles por el parser. Reconocen números decimales complejos y gestionan símbolos.
+-   **`no_terminal.py`:** Define la clase `NoTerminal`, que actúa como el contenedor de atributos. Crucialmente, incluye el atributo `relacional` para controlar el flujo de tipos.
+-   **`parser_recursivo.py`:** Contiene la clase `ParserRecursivo`. Cada regla de la gramática se traduce en un método (`proc_...`). El flujo es:
+    -   **Match:** Se verifica el símbolo actual.
+    -   **Llamada:** Se invoca a otros métodos para las subexpresiones.
+    -   **Acción:** Se ejecutan métodos de cálculo (`suma`, `p_comparar`) que sintetizan el resultado.
+
+---
+
+## 3. Funcionamiento Interno
+
+Cuando el parser recibe una cadena:
+1.  Limpia la entrada y genera los tokens.
+2.  Inicia el descenso desde `proc_s` (símbolo inicial).
+3.  A medida que consume la entrada, "arma" el árbol de sintaxis de forma implícita mediante las llamadas a funciones.
+4.  Si encuentra una inconsistencia (ej. cerrar un paréntesis que no se abrió), lanza un `SyntaxError`.
+5.  Al finalizar, si el símbolo de fin de cadena (`¬`) es alcanzado con éxito, entrega el valor final calculado.

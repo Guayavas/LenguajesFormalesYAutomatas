@@ -652,10 +652,11 @@ class ParserRecursivo:
     # i1 <- s2
     # s1 <- s3
     #
-    # proc_f(s2) calcula la base.
+    # proc_f(s2) calcula la base inicial.
     # Luego s2 se entrega como heredado i1 a proc_pl().
-    # proc_pl(s2, s1) procesa potencias.
+    # proc_pl(s2, s1) procesa las potencias de forma acumulativa.
     # =========================================================
+
 
     def proc_p(self, s1):
         match self.sim:
@@ -665,58 +666,51 @@ class ParserRecursivo:
 
                 # i1 <- s2
                 self.proc_pl(s2, s1)
-
-                print("Valor de <P>", s1.valor)
-
                 return
 
             case _:
                 self.rechace("Error en <P>: se esperaba i o (")
 
+
     # =========================================================
-    # 30. <P_L> i1,s1 -> ^ <P> s2 {exp} i2,i3,s3
+    # 30. <P_L> i1,s1 -> ^ <F> s2 {exp} i2,i3,s3 <P_L> i4,s4
     #
     # Reglas de atributos:
     # i2 <- i1
     # i3 <- s2
-    # s1 <- s3
+    # i4 <- s3
+    # s1 <- s4
     #
     # i1 es la base acumulada.
-    # proc_p(s2) calcula toda la potencia del lado derecho.
+    # proc_f(s2) calcula solo el factor derecho de la potencia.
     # exp(i1, s2, s3) calcula s3 <- i1 ^ s2.
-    # Finalmente, s1 copia el resultado s3.
     #
-    # Esto permite asociatividad por derecha:
-    # 2 ^ 3 ^ 2 = 2 ^ (3 ^ 2)
+    # Luego s3 se entrega como nuevo acumulado a proc_pl().
+    # Así:
+    # 2 ^ 3 ^ 2 = (2 ^ 3) ^ 2
     #
     # 31. <P_L> i1,s1 -> e
     #
     # Regla de atributos:
     # s1 <- i1
-    #
-    # Si no hay ^, se copia el acumulado i1 hacia s1.
     # =========================================================
+
 
     def proc_pl(self, i1, s1):
         match self.sim:
             case "^":
                 self.avance()
 
-                # Ahora se llama a <P>, no a <F>
-                # Esto permite que el exponente también tenga potencias.
                 s2 = NoTerminal("s2", 0, 0)
-                self.proc_p(s2)
+                self.proc_f(s2)
 
-                # {exp}
                 s3 = NoTerminal("s3", 0, 0)
                 self.exp(i1, s2, s3)
 
-                # s1 <- s3
-                s1.copiar_desde(s3)
+                self.proc_pl(s3, s1)
                 return
 
             case "¬" | "&" | "|" | ">" | "<" | "=" | "!" | ")" | "+" | "-" | "*" | "/":
-                # e
                 s1.copiar_desde(i1)
                 return
 
@@ -846,7 +840,6 @@ class ParserRecursivo:
         print("Elementos AND", i1.valor_logico, " ", i2.valor_logico)
 
         s3.set_valor_logico(i1.valor_logico and i2.valor_logico)
-
 
     def proc_or_logico(self, i1, i2, s3):
         print("Elementos OR", i1.valor_logico, " ", i2.valor_logico)

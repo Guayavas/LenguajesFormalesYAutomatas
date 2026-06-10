@@ -1,34 +1,28 @@
-# Resumen de la Práctica Final
+# Resumen de la Práctica Final - Lenguajes Formales
 
-Este documento vincula los requerimientos académicos planteados por el profesor Nelson Jaramillo Enríquez con las soluciones técnicas implementadas en este repositorio.
+Este repositorio contiene la solución a un taller integral de diseño de compiladores, enfocándose en la fase de análisis sintáctico. El objetivo es demostrar la capacidad de procesar gramáticas LL(1) mediante dos enfoques fundamentales: recursivo y basado en pila.
 
-## 1. Objetivos Generales
+## 1. Desafíos Implementados
 
-La práctica evalúa el diseño y construcción de analizadores sintácticos para lenguajes definidos por gramáticas formales, dividiéndose en dos metodologías distintas:
+### Punto 1: Análisis Recursivo (Lógica y Aritmética)
+Se implementó un parser que maneja expresiones híbridas. El mayor reto técnico aquí fue la gestión de la precedencia de operadores, asegurando que las comparaciones relacionales y las operaciones lógicas se ejecuten en el orden correcto dentro de un flujo puramente funcional/recursivo.
 
-### Analizador Sintáctico Recursivo (Punto 1 - 8%)
-Construcción de un parser descendente que utiliza llamadas a funciones recursivas para navegar la gramática.
--   **Dominio:** Expresiones lógico-aritméticas.
--   **Reto:** Gestión de niveles de precedencia complejos y validación semántica de tipos (booleano vs numérico).
-
-### Analizador Sintáctico No Recursivo (Punto 2 - 7%)
-Construcción de un parser basado en una tabla de control y una pila explícita.
--   **Dominio:** Expresiones aritméticas avanzadas.
--   **Reto:** Implementación de gramáticas con atributos para la traducción simultánea a múltiples formatos (valor, infija, postfija y prefija).
+### Punto 2: Análisis por Pila (Traducción de Notaciones)
+Este punto utiliza una máquina de pila no recursiva. La complejidad radica en el uso de **Gramática con Atributos Granulares**. El parser no solo calcula el valor de una expresión, sino que "traduce" la entrada a tres formatos adicionales (infijo, postfijo y prefijo) de manera simultánea mediante la propagación de atributos en la pila.
 
 ---
 
-## 2. Contenido del Repositorio
+## 2. Organización del Proyecto
 
-El proyecto se organiza en dos carpetas independientes:
+-   **`/PUNTO 1`**: Carpeta de la solución recursiva.
+    -   *Fichero clave:* `parser_recursivo.py`.
+-   **`/PUNTO 2`**: Carpeta de la solución por pila.
+    -   *Fichero clave:* `parser_pila.py` (usa un sistema avanzado de direccionamiento de atributos).
 
--   **`/PUNTO 1`**: Contiene la solución recursiva. Incluye un sistema de análisis léxico propio y un parser de 33 producciones que implementa operadores como `AND`, `OR`, potencias y comparaciones relacionales.
--   **`/PUNTO 2`**: Contiene la solución por pila. Utiliza una arquitectura de nodos en la pila que permite la propagación de atributos heredados y sintetizados, facilitando la generación de cadenas de texto en diferentes notaciones.
+## 3. Documentación de Apoyo
 
-## 3. Guía de Documentación
-
-Para profundizar en el funcionamiento de cada punto, se recomienda leer:
--   `EXPLICACION_PUNTO_1.md`: Detalles técnicos de la recursión y precedencia.
--   `EXPLICACION_PUNTO_2.md`: Detalles técnicos de la pila y los atributos.
--   `Practica_Final.md`: Enunciado original con las tablas de selección y control.
--   `GRAMÁTICA PUNTO 2 FINAL.md`: Especificación de las reglas de copia y acciones semánticas para el punto 2.
+Para comprender a fondo la arquitectura técnica de cada solución, se han creado los siguientes manuales:
+-   `EXPLICACION_PUNTO_1.md`: Guía sobre recursión y manejo de tipos.
+-   `EXPLICACION_PUNTO_2.md`: Guía sobre la gestión de atributos granulares en la pila.
+-   `Practica_Final.md`: Enunciado original con requerimientos académicos.
+-   `GRAMÁTICA PUNTO 2 FINAL.md`: Definición teórica de las reglas de traducción para el punto 2.
