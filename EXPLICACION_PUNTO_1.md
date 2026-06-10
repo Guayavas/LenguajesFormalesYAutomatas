@@ -1,42 +1,52 @@
 # Explicación del Punto 1: Analizador Sintáctico Recursivo Lógico-Aritmético
 
-Este componente implementa un analizador sintáctico descendente recursivo en Python. Su objetivo es procesar expresiones que mezclan lógica, comparaciones y aritmética, respetando las prioridades matemáticas y computacionales.
+Este componente implementa un analizador sintáctico descendente recursivo en Python. Su objetivo es procesar expresiones que combinan lógica, comparaciones relacionales y aritmética, respetando estrictamente los niveles de precedencia definidos en la teoría de lenguajes formales.
 
 ## 1. Fundamentos Teóricos
 
-### Gramática y Prioridades
-El analizador utiliza una gramática de 33 producciones diseñada para procesar la cadena de entrada de menor a mayor precedencia. Esto asegura que, por ejemplo, las potencias se evalúen antes que las multiplicaciones, y estas antes que las sumas.
+### Gramática y Jerarquía de Operadores
+El analizador se basa en una gramática de **33 producciones** diseñada para procesar la entrada desde los niveles de menor precedencia hacia los de mayor precedencia. Esto garantiza que el árbol de derivación (y por ende el cálculo) sea matemáticamente correcto.
 
-1.  **Nivel Lógico:** OR (`|`) y AND (`&`).
-2.  **Nivel Relacional:** Comparadores como `==`, `!=`, `<`, `>`, `<=`, `>=`.
-3.  **Nivel Aritmético:** Operaciones estándar `+`, `-`, `*`, `/`.
-4.  **Nivel de Potencia:** Operador `^` (con asociatividad por la derecha).
-5.  **Nivel Atómico:** Paréntesis y números.
-
-### Reglas Semánticas Específicas
--   **Validación de Operandos Lógicos:** El código verifica que los operandos de `&` y `|` sean resultados booleanos de una comparación.
--   **Restricción Relacional:** Impide expresiones como `5 < 10 < 20`, forzando al programador a usar `5 < 10 & 10 < 20`.
-
----
-
-## 2. Estructura del Código
-
-El proyecto se divide en módulos claros:
-
--   **`lexico.py` / `elemento.py`:** Se encargan de transformar la cadena de texto en una secuencia de tokens entendibles por el parser. Reconocen números decimales complejos y gestionan símbolos.
--   **`no_terminal.py`:** Define la clase `NoTerminal`, que actúa como el contenedor de atributos. Crucialmente, incluye el atributo `relacional` para controlar el flujo de tipos.
--   **`parser_recursivo.py`:** Contiene la clase `ParserRecursivo`. Cada regla de la gramática se traduce en un método (`proc_...`). El flujo es:
-    -   **Match:** Se verifica el símbolo actual.
-    -   **Llamada:** Se invoca a otros métodos para las subexpresiones.
-    -   **Acción:** Se ejecutan métodos de cálculo (`suma`, `p_comparar`) que sintetizan el resultado.
+El orden de evaluación (de menor a mayor prioridad) es:
+1.  **Nivel Lógico OR (`|`):** Procesado en `proc_elo` y `proc_elol`.
+2.  **Nivel Lógico AND (`&`):** Procesado en `proc_el2` y `proc_el2l`.
+3.  **Nivel Relacional:** Operadores `<`, `>`, `<=`, `>=`, `==`, `!=`. Procesados en `proc_er` y `proc_erl`.
+4.  **Nivel Aritmético Aditivo:** Suma (`+`) y Resta (`-`). Procesados en `proc_e` y `proc_el`.
+5.  **Nivel Aritmético Multiplicativo:** Multiplicación (`*`) y División (`/`). Procesados en `proc_t` y `proc_tl`.
+6.  **Nivel de Potencia (`^`):** Procesado en `proc_p` y `proc_pl`. En esta implementación, la potencia es **asociativa por la izquierda**.
+7.  **Nivel Atómico:** Paréntesis `()` y números (identificador `i`). Procesados en `proc_f`.
 
 ---
 
-## 3. Funcionamiento Interno
+## 2. Gestión de Atributos y Tipos
 
-Cuando el parser recibe una cadena:
-1.  Limpia la entrada y genera los tokens.
-2.  Inicia el descenso desde `proc_s` (símbolo inicial).
-3.  A medida que consume la entrada, "arma" el árbol de sintaxis de forma implícita mediante las llamadas a funciones.
-4.  Si encuentra una inconsistencia (ej. cerrar un paréntesis que no se abrió), lanza un `SyntaxError`.
-5.  Al finalizar, si el símbolo de fin de cadena (`¬`) es alcanzado con éxito, entrega el valor final calculado.
+La clase `NoTerminal` en `no_terminal.py` es fundamental para el funcionamiento del parser. Maneja tres estados clave:
+-   **`valor`:** Almacena el resultado numérico del cálculo.
+-   **`valor_logico`:** Almacena el resultado booleano (`True`/`False`).
+-   **`relacional`:** Un indicador booleano que determina si el valor actual es resultado de una operación lógica/relacional o aritmética.
+
+### Validaciones Semánticas
+El parser no solo verifica la sintaxis, sino también la validez semántica de los operandos:
+-   **`p_relacional`:** Asegura que los operandos de `&` y `|` sean de tipo lógico (vengan de una comparación). Esto prohíbe expresiones como `5 & 6`.
+-   **`p_comparar`:** Asegura que los operandos de una comparación relacional sean numéricos.
+-   **`validar_numerico`:** Método invocado en todas las operaciones aritméticas (`suma`, `resta`, etc.) para garantizar que no se intenten operar valores lógicos aritméticamente.
+
+---
+
+## 3. Estructura de la Implementación
+
+-   **`lexico.py` / `elemento.py`:** Realizan el análisis léxico. El léxico es capaz de reconocer números decimales (usando punto `.` o coma `,`) y transformarlos en un token único `i` con su valor real.
+-   **`parser_recursivo.py`:** Es el corazón del proyecto.
+    -   Utiliza una estrategia de **"Match y Avance"** para consumir tokens.
+    -   Implementa el descenso recursivo mediante métodos `proc_...` que se llaman entre sí siguiendo la gramática.
+    -   Cada método recibe objetos `NoTerminal` para heredar y sintetizar atributos (como el resultado del cálculo).
+-   **`main.py`:** Punto de entrada que permite probar el analizador con diferentes cadenas, mostrando el proceso de reconocimiento y el resultado final.
+
+---
+
+## 4. Flujo de Ejecución
+
+1.  **Tokenización:** La cadena de entrada se convierte en una lista de objetos `Elemento`.
+2.  **Descenso Inicial:** Se llama a `proc_s`, que a su vez inicia la cadena de llamadas recursivas.
+3.  **Cálculo Dinámico:** A medida que la recursión retorna (ascenso en el árbol), se ejecutan las acciones semánticas (`suma`, `mul`, `p_comparar`, etc.) que calculan los valores finales.
+4.  **Finalización:** Si se alcanza el símbolo de fin de cadena `¬` sin errores, se entrega el resultado (numérico o lógico). Si hay un error de sintaxis o de tipos, se lanza un `SyntaxError`.
